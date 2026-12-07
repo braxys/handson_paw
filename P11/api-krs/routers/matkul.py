@@ -11,6 +11,16 @@ class MatkulIn(BaseModel):
 class MatkulOut(MatkulIn):
     id: int
 
+@router.post("", response_model=MatkulOut, status_code=201)
+def tambah(m: MatkulIn):
+    for item in DATA:
+        if item["kode"] == m.kode:
+            raise HTTPException(status_code=409,
+                                detail="Kode mata kuliah sudah ada")
+    baru = {"id": len(DATA) + 1, **m.model_dump()}
+    DATA.append(baru)
+    return baru
+
 DATA = [
     {"kode": "IF25-22014", "nama": "Pengembangan Aplikasi Web", "sks": 3},
     {"kode": "IF25-22017", "nama": "Pengembangan Aplikasi Mobile", "sks": 3},
