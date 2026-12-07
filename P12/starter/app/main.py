@@ -12,7 +12,12 @@ from .models import Kategori, Matkul, Tanaman
 from .skema import KategoriIn, KategoriOut, TanamanIn, TanamanOut
 
 app = FastAPI(title="API KRS dengan PostgreSQL")
-app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:3000"], allow_methods=["*"], allow_headers=["*"])
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000", "http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 class MatkulIn(BaseModel):
     kode: str = Field(pattern=r"^IF\d{2}-\d{5}$")
