@@ -30,10 +30,19 @@ def ubah(kode: str, m: MatkulIn):
     raise HTTPException(status_code=404,
                         detail="Mata kuliah tidak ditemukan")
 
+@router.delete("/{kode}", status_code=204)
+def hapus(kode: str):
+    for i, item in enumerate(DATA):
+        if item["kode"] == kode:
+            DATA.pop(i)
+            return
+    raise HTTPException(status_code=404,
+                        detail="Mata kuliah tidak ditemukan")
+
 DATA = [
-    {"kode": "IF25-22014", "nama": "Pengembangan Aplikasi Web", "sks": 3},
-    {"kode": "IF25-22017", "nama": "Pengembangan Aplikasi Mobile", "sks": 3},
-    {"kode": "IF25-21099", "nama": "Kerja Praktik", "sks": 2},
+    {"id": 1, "kode": "IF25-22014", "nama": "Pengembangan Aplikasi Web", "sks": 3},
+    {"id": 2, "kode": "IF25-22017", "nama": "Pengembangan Aplikasi Mobile", "sks": 3},
+    {"id": 3, "kode": "IF25-21099", "nama": "Kerja Praktik", "sks": 2},
 ]
 
 @router.get("")
