@@ -21,6 +21,15 @@ def tambah(m: MatkulIn):
     DATA.append(baru)
     return baru
 
+@router.put("/{kode}", response_model=MatkulOut)
+def ubah(kode: str, m: MatkulIn):
+    for i, item in enumerate(DATA):
+        if item["kode"] == kode:
+            DATA[i] = {"id": item.get("id", i + 1), **m.model_dump()}
+            return DATA[i]
+    raise HTTPException(status_code=404,
+                        detail="Mata kuliah tidak ditemukan")
+
 DATA = [
     {"kode": "IF25-22014", "nama": "Pengembangan Aplikasi Web", "sks": 3},
     {"kode": "IF25-22017", "nama": "Pengembangan Aplikasi Mobile", "sks": 3},
