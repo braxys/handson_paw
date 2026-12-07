@@ -20,46 +20,24 @@ export default function HalamanKrs() {
   const [sks, setSks] = useState("3");
   const [kesalahan, setKesalahan] = useState({});
 
-  function validasi() {
-    const err = {};
-    const kodeRapi = kode.trim().toUpperCase();
-    const namaRapi = nama.trim();
-    const nilaiSks = Number(sks);
-
-    if (!/^IF\d{2}-\d{5}$/.test(kodeRapi)) {
-      err.kode = "Kode harus berpola IF00-00000 (contoh: IF25-22014)";
-    } else if (daftarMatkul.some((m) => m.kode === kodeRapi)) {
-      err.kode = "Kode mata kuliah sudah ada";
-    }
-
-    if (namaRapi.length < 3) {
-      err.nama = "Nama mata kuliah minimal 3 karakter";
-    }
-
-    if (!Number.isInteger(nilaiSks) || nilaiSks < 1 || nilaiSks > 6) {
-      err.sks = "SKS harus bilangan bulat antara 1 sampai 6";
-    }
-
-    return err;
-  }
-
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
-    const err = validasi();
-    setKesalahan(err);
-    if (Object.keys(err).length > 0) {
+    setKesalahan({});
+
+    const hasil = await tambahMatkul({
+      kode: kode.trim().toUpperCase(),
+      nama: nama.trim(),
+      sks: sks === "" ? null : Number(sks),
+    });
+
+    if (!hasil.ok) {
+      setKesalahan(hasil.kesalahan || {});
       return;
     }
 
-    tambahMatkul({
-      kode: kode.trim().toUpperCase(),
-      nama: nama.trim(),
-      sks: Number(sks),
-    });
     setKode("");
     setNama("");
     setSks("3");
-    setKesalahan({});
   }
 
   return (
@@ -146,6 +124,8 @@ export default function HalamanKrs() {
           />
           {kesalahan.sks && <span role="alert">{kesalahan.sks}</span>}
         </div>
+
+        {kesalahan.umum && <p role="alert">{kesalahan.umum}</p>}
 
         <div>
           <button type="submit">Tambah mata kuliah</button>

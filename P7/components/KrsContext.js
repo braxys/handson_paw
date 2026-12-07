@@ -92,8 +92,41 @@ export function KrsProvider({ children }) {
     dispatch({ type: "TOGGLE_AMBIL", payload: matkul });
   };
 
-  const tambahMatkul = (matkul) => {
-    dispatch({ type: "TAMBAH_MATKUL", payload: matkul });
+  const tambahMatkul = async (matkul) => {
+    try {
+      const res = await fetch("http://localhost:8000/matkul", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(matkul),
+      });
+
+      if (res.status === 422) {
+        const { detail } = await res.json();
+        const kesalahan = {};
+        for (const item of detail) {
+          const kolom = item.loc[item.loc.length - 1];
+          if (!kesalahan[kolom]) {
+            kesalahan[kolom] = item.msg;
+          }
+        }
+        return { ok: false, kesalahan };
+      }
+
+      if (res.status === 409) {
+        const { detail } = await res.json();
+        return { ok: false, kesalahan: { kode: detail } };
+      }
+
+      if (!res.ok) {
+        return { ok: false, kesalahan: { umum: "Gagal menyimpan mata kuliah" } };
+      }
+
+      const data = await res.json();
+      dispatch({ type: "TAMBAH_MATKUL", payload: data });
+      return { ok: true };
+    } catch {
+      return { ok: false, kesalahan: { umum: "Gagal terhubung ke server API" } };
+    }
   };
 
   return (
