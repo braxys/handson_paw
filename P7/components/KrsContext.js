@@ -58,7 +58,7 @@ export function KrsProvider({ children }) {
     let aktif = true;
     dispatch({ type: "MULAI_MUAT" });
 
-    fetch("/matkul.json")
+    fetch("http://localhost:8000/matkul")
       .then((res) => {
         if (!res.ok) {
           throw new Error("Gagal memuat data mata kuliah");
