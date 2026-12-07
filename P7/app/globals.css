@@ -1,0 +1,62 @@
+:root { --utama: hsl(288, 60%, 40%); }
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; padding: 24px; font-family: sans-serif; line-height: 1.6; }
+button { padding: 6px 14px; border-radius: 6px; border: 1px solid var(--utama); background: white; cursor: pointer; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+[role="alert"] { color: #8C1515; }
+
+nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 12px;
+  margin-bottom: 20px;
+  border-bottom: 2px solid var(--utama);
+}
+
+nav a {
+  margin-right: 16px;
+  color: var(--utama);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+nav a:hover {
+  text-decoration: underline;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 24px;
+}
+
+th, td {
+  border: 1px solid #ddd;
+  padding: 8px 12px;
+  text-align: left;
+}
+
+th {
+  background-color: #f6f0fa;
+}
+
+form {
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+form div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+input {
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font: inherit;
+}
