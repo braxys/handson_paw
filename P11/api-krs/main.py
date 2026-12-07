@@ -25,6 +25,10 @@ def detail(kode: str):
     raise HTTPException(status_code=404,
                         detail="Mata kuliah tidak ditemukan")
 
+@app.get("/halo/{nama}")
+def halo(nama: str):
+    return {"pesan": f"Halo, {nama}!"}
+
 from fastapi.middleware.cors import CORSMiddleware
 
 app.add_middleware(
