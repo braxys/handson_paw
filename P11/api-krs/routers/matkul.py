@@ -1,0 +1,22 @@
+from fastapi import APIRouter, HTTPException
+
+router = APIRouter(prefix="/matkul", tags=["matkul"])
+
+DATA = [
+    {"kode": "IF25-22014", "nama": "Pengembangan Aplikasi Web", "sks": 3},
+    {"kode": "IF25-22017", "nama": "Pengembangan Aplikasi Mobile", "sks": 3},
+    {"kode": "IF25-21099", "nama": "Kerja Praktik", "sks": 2},
+]
+
+@router.get("")
+def daftar(sks: int | None = None, batas: int = 13):
+    hasil = [m for m in DATA if sks is None or m["sks"] == sks]
+    return hasil[:batas]
+
+@router.get("/{kode}")
+def detail(kode: str):
+    for m in DATA:
+        if m["kode"] == kode:
+            return m
+    raise HTTPException(status_code=404,
+                        detail="Mata kuliah tidak ditemukan")
