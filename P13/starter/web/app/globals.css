@@ -1,0 +1,27 @@
+:root { --utama: hsl(288, 60%, 40%); }
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; padding: 24px; font-family: sans-serif; line-height: 1.6; }
+
+main { max-width: 640px; }
+
+button {
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--utama);
+  background: white;
+  cursor: pointer;
+}
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+textarea {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font: inherit;
+  resize: vertical;
+}
+
+label { display: block; margin-bottom: 4px; font-weight: 600; }
+
+[role="alert"] { color: #8C1515; }
