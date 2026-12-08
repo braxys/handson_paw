@@ -1,5 +1,6 @@
 from typing import Annotated
 
+import httpx
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ConfigDict, Field
@@ -7,9 +8,10 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from . import ai
 from .database import get_db
 from .models import Kategori, Matkul, Tanaman
-from .skema import KategoriIn, KategoriOut, TanamanIn, TanamanOut
+from .skema import KategoriIn, KategoriOut, SaranIn, SaranOut, TanamanIn, TanamanOut
 
 app = FastAPI(title="API KRS dengan PostgreSQL")
 app.add_middleware(
@@ -133,3 +135,28 @@ def hapus_tanaman(tanaman_id: int, db: DB):
         raise HTTPException(404, "Tanaman tidak ditemukan")
     db.delete(tanaman)
     db.commit()
+
+@app.post("/saran-kategori", response_model=SaranOut)
+async def saran_kategori(m: SaranIn, db: DB):
+    """Saran kategori dari layanan AI. Hasilnya saran, bukan keputusan."""
+    daftar = list(db.scalars(select(Kategori.nama).order_by(Kategori.nama)).all())
+    if not daftar:
+        raise HTTPException(503, "Belum ada kategori di database")
+
+    try:
+        saran = await ai.saran_kategori(m.judul, m.nama_latin, daftar)
+    except httpx.HTTPError:
+        raise HTTPException(502, "Layanan AI tidak dapat dihubungi")
+    except ValueError as e:
+        raise HTTPException(502, str(e))
+
+    kategori = db.scalar(select(Kategori).where(Kategori.nama == saran.kategori))
+    if kategori is None:
+        raise HTTPException(502, "Kategori saran tidak ada di database")
+
+    return SaranOut(
+        kategori_id=kategori.id,
+        kategori=saran.kategori,
+        yakin=saran.yakin,
+        perlu_dipilih_manual=saran.yakin < ai.AMBANG,
+    )

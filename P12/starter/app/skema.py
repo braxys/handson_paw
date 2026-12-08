@@ -17,3 +17,13 @@ class TanamanIn(BaseModel):
 class TanamanOut(TanamanIn):
     model_config = ConfigDict(from_attributes=True)
     id: int
+
+class SaranIn(BaseModel):
+    judul: str = Field(min_length=1, max_length=100)
+    nama_latin: str = Field(min_length=1, max_length=100)
+
+class SaranOut(BaseModel):
+    kategori_id: int
+    kategori: str
+    yakin: float
+    perlu_dipilih_manual: bool
